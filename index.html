@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>OUTLAWS — True Crime TCG</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ====== APP SHELL ====== -->
+  <div id="app">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <button class="brand" id="profileBtn">
+        <span class="brand-avatar" id="hdrAvatar">🕴️</span>
+        <div class="brand-txt">
+          <h1 id="hdrName">OUTLAWS</h1>
+          <small id="hdrRank">TRUE CRIME · TCG</small>
+        </div>
+      </button>
+      <div class="header-right">
+        <div class="cash-chip" id="cashChip"><span class="cash-ico">💵</span><b id="cashBalance">0</b></div>
+        <div class="collection-meter" id="collMeter">
+          <span id="collCount">0</span><i>/</i><span id="collTotal">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====== VIEW: COLLECTION ====== -->
+    <section class="view" id="view-collection">
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- ====== VIEW: FAMILIES ====== -->
+    <section class="view hidden" id="view-families">
+      <div id="familiesList"></div>
+    </section>
+
+    <!-- ====== VIEW: PACK OPENING (Pokémon-style) ====== -->
+    <section class="view hidden" id="view-pack">
+      <!-- compteur de boosters + régénération -->
+      <!-- sélecteur de type de booster (débloqués via les succès) -->
+      <div class="booster-sel" id="boosterSel"></div>
+      <div class="pack-bank" id="packBank">
+        <div class="pack-bank-count"><span class="pb-ico">📦</span><b id="bankCount">0</b><i>/<span id="bankMax">0</span></i></div>
+        <div class="pack-bank-timer" id="bankTimer">Prochain booster dans <b id="bankCountdown">--:--</b></div>
+        <button class="buy-btn" id="buyBtn"><span class="cash-ico">💵</span><b id="buyCost">0</b></button>
+      </div>
+      <!-- étape 0 : plus de boosters -->
+      <div class="pack-empty hidden" id="packEmpty">
+        <span class="pe-lock">⏳</span>
+        <h2>STOCK ÉPUISÉ</h2>
+        <p>Tu as ouvert tous tes dossiers disponibles.</p>
+        <div class="pe-timer">Nouveau booster dans<br><b id="emptyCountdown">--:--:--</b></div>
+        <button class="btn btn-primary buy-btn-big" id="buyBtnBig">ACHETER UN BOOSTER · 💵 <span id="buyCostBig">0</span></button>
+        <small>Ou reviens plus tard — les boosters se rechargent gratuitement avec le temps.</small>
+      </div>
+      <!-- étape 1 : pack scellé -->
+      <div class="pack-stage" id="packStage">
+        <div class="pack-glow"></div>
+        <div class="pack" id="pack">
+          <div class="pack-shine"></div>
+          <!-- corps du pack -->
+          <div class="pack-body">
+            <span class="pack-skull">☠</span>
+            <h2>DOSSIER SCELLÉ</h2>
+            <p>5 fiches criminelles</p>
+          </div>
+          <!-- couvercle qui se décolle pendant le slide -->
+          <div class="pack-lid" id="packLid">
+            <div class="pack-tearline" id="packTearline"></div>
+          </div>
+          <!-- piste + languette à glisser -->
+          <div class="pack-track" id="packTrack">
+            <div class="pack-thumb" id="packThumb">⟶</div>
+            <span class="pack-track-label" id="packTrackLabel">GLISSE POUR DÉCHIRER</span>
+          </div>
+        </div>
+      </div>
+      <!-- étape 2 : révélation carte par carte -->
+      <div class="opener hidden" id="opener">
+        <div class="opener-progress"><span id="openerCount">1</span> / 5</div>
+        <div class="opener-deck" id="openerDeck"></div>
+        <div class="opener-hint" id="openerHint">Touche la carte pour révéler</div>
+      </div>
+      <!-- étape 3 : résumé -->
+      <div class="summary hidden" id="summary"></div>
+    </section>
+
+    <!-- ====== VIEW: MARCHÉ NOIR ====== -->
+    <section class="view hidden" id="view-market">
+      <div id="marketWrap"></div>
+    </section>
+
+    <!-- ====== VIEW: COMBAT ====== -->
+    <section class="view hidden" id="view-combat">
+      <div id="combatWrap"></div>
+    </section>
+
+    <!-- ====== VIEW: SUCCÈS / PROGRESSION ====== -->
+    <section class="view hidden" id="view-awards">
+      <div id="awardsWrap"></div>
+    </section>
+
+    <!-- ====== VIEW: STATS / RARITY ====== -->
+    <section class="view hidden" id="view-info">
+      <div class="info-wrap" id="infoWrap"></div>
+    </section>
+
+    <!-- ====== BOTTOM NAV ====== -->
+    <nav class="tabbar">
+      <button class="tab active" data-view="collection"><span>🗂️</span>Dossiers</button>
+      <button class="tab" data-view="families"><span>👑</span>Familles</button>
+      <button class="tab" data-view="pack"><span>📦</span>Ouvrir</button>
+      <button class="tab" data-view="market"><span>🛒</span>Marché</button>
+      <button class="tab" data-view="combat"><span>⚔️</span>Combat</button>
+      <button class="tab" data-view="awards" id="tabAwards"><span>🏆</span>Succès</button>
+    </nav>
+  </div>
+
+  <!-- ====== CARD DETAIL MODAL ====== -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <!-- ====== PROFILE SHEET ====== -->
+  <div class="modal hidden" id="profileModal">
+    <div class="modal-backdrop" data-pclose></div>
+    <div class="modal-card" id="profileCard"></div>
+  </div>
+
+  <!-- ====== COSMETICS SHEET ====== -->
+  <div class="modal hidden" id="cosmeticsModal">
+    <div class="modal-backdrop" data-cclose></div>
+    <div class="modal-card" id="cosmeticsCard"></div>
+  </div>
+
+  <!-- ====== DAILY BONUS SHEET ====== -->
+  <div class="modal hidden" id="dailyModal">
+    <div class="modal-backdrop" data-dclose></div>
+    <div class="modal-card" id="dailyCard"></div>
+  </div>
+
+  <!-- ====== ONBOARDING / CRÉATION DE COMPTE ====== -->
+  <div class="onboard hidden" id="onboard">
+    <div class="ob-inner" id="obInner"></div>
+  </div>
+
+  <!-- SDK Supabase (cloud). Charge depuis le CDN quand en ligne. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="cloud.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
